@@ -1,67 +1,69 @@
-// בשן רדיאטורים — Israel Vehicle Proxy Server v2
+// בשן רדיאטורים — B2B portal + Israel vehicle data proxy
 const express = require('express');
-const cors    = require('cors');
-const fetch   = require('node-fetch');
-const app     = express();
-const PORT    = process.env.PORT || 3000;
-app.use(cors());
-app.use(express.json());
+const cors = require('cors');
+const path = require('path');
+const { get, insert, now } = require('./src/db');
+const A = require('./src/auth');
+const { lookup } = require('./src/vehicle');
 
-app.get('/', (req, res) => res.json({status:'running',service:'Bashan Vehicle API v2',version:'2.0.0'}));
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1));
+app.use((req, res, next) => {
+  res.set({
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' https: data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin',
+  });
+  if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000');
+  next();
+});
 
-app.get('/vehicle/:plate', async (req, res) => {
-  const plate = req.params.plate.replace(/[^0-9]/g,'');
-  if(!plate||plate.length<5||plate.length>8)
-    return res.status(400).json({success:false,error:'מספר לוחית לא תקין'});
+app.get('/status', (_req, res) => res.json({ status: 'running', service: 'Bashan Vehicle API', version: '3.0.0' }));
 
+// Original public endpoint: same path, same response, open to other origins.
+app.get('/vehicle/:plate', cors(), async (req, res) => {
+  const plate = req.params.plate.replace(/[^0-9]/g, '');
+  if (plate.length < 5 || plate.length > 8) return res.status(400).json({ success: false, error: 'מספר לוחית לא תקין' });
   try {
-    // Method 1: exact filter by mispar_rechev
-    let records = await searchGov(`filters={"mispar_rechev":"${plate}"}&limit=1`);
-
-    // Method 2: fallback with q= and filter manually
-    if(!records||records.length===0){
-      const all = await searchGov(`q=${plate}&limit=5`);
-      records = (all||[]).filter(r=>String(r['mispar_rechev']||'').replace(/\D/g,'')=== plate);
-      if(!records.length) records = all||[];
-    }
-
-    if(!records||records.length===0)
-      return res.status(404).json({success:false,error:`לא נמצא רכב עם לוחית ${plate}`});
-
-    const r = records[0];
-    return res.json({
-      success: true,
-      plate,
-      source: 'data.gov.il — משרד התחבורה',
-      data: {
-        make:        c(r['tozeret_nm'])     || c(r['tozeret_cd']),
-        model:       c(r['kinuy_mishari'])  || c(r['degem_nm']),
-        model_code:  c(r['degem_cd']),
-        year:        c(r['shnat_yitzur']),
-        color:       c(r['tzeva_rechev']),
-        fuel:        c(r['sug_delek_nm']),
-        engine_cc:   c(r['nefach_manoa']),
-        doors:       c(r['mispar_dlatot']),
-        vin:         c(r['misgeret']),
-        last_test:   d(r['mivchan_acharon_dt']),
-        license_exp: d(r['tokef_dt']),
-        first_road:  d(r['moed_aliya_lakvish']),
-      }
-    });
-  } catch(e) {
+    const data = await lookup(plate, { loose: true });
+    if (!data) return res.status(404).json({ success: false, error: `לא נמצא רכב עם לוחית ${plate}` });
+    res.json({ success: true, plate, source: 'data.gov.il — משרד התחבורה', data });
+  } catch (e) {
     console.error(e.message);
-    return res.status(500).json({success:false,error:'שגיאה: '+e.message});
+    res.status(500).json({ success: false, error: 'שגיאה: ' + e.message });
   }
 });
 
-async function searchGov(params) {
-  const url = `https://data.gov.il/api/3/action/datastore_search?resource_id=053cea08-09bc-40ec-8f7a-156f0677aff3&${params}`;
-  const res = await fetch(url,{headers:{'User-Agent':'Mozilla/5.0 BashanRadiators/2.0','Accept':'application/json'},timeout:10000});
-  const data = await res.json();
-  return data?.result?.records || [];
+const small = express.json({ limit: '200kb' }), large = express.json({ limit: '12mb' });
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  // JSON-only writes plus the SameSite cookie keep other sites from posting on a user's behalf.
+  if (!['GET', 'HEAD'].includes(req.method) && !req.is('application/json')) return next(new A.Err(415, 'json_only'));
+  next();
+}, A.loadUser, (req, res, next) => (req.user && ['/tickets', '/admin/import'].includes(req.path) ? large : small)(req, res, next), (req, _res, next) => { req.body ??= {}; next(); });
+const api = require('./src/api').router;
+app.use('/api/admin', require('./src/admin'));
+app.use('/api', api);
+app.use('/api', (_req, _res, next) => next(new A.Err(404, 'not_found')));
+
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: '5m' }));
+app.use((err, _req, res, _next) => {
+  if (err instanceof A.Err) return res.status(err.status).json({ error: err.code, ...err.info });
+  if (err.status && err.status < 500) return res.status(err.status).json({ error: 'invalid' });
+  console.error(err);
+  res.status(500).json({ error: 'server' });
+});
+
+// The first administrator comes from the environment; later changes to the variables do nothing.
+async function bootstrap() {
+  const { ADMIN_EMAIL: email, ADMIN_PASSWORD: pass } = process.env;
+  if (get("SELECT 1 FROM users WHERE role='admin'")) return;
+  if (!email || !pass || pass.length < 10) return console.warn('No administrator yet: set ADMIN_EMAIL and ADMIN_PASSWORD (10+ characters) and restart.');
+  insert('users', { email: email.toLowerCase(), name: 'Bashan', role: 'admin', pass: await A.hashPass(pass), created_at: now() });
 }
-
-function c(v){if(v==null)return null;const s=String(v).trim();return(s===''||s==='0'||s==='null')?null:s;}
-function d(v){if(!v)return null;return String(v).replace('T00:00:00','').split('T')[0].trim();}
-
-app.listen(PORT,()=>console.log(`✅ Bashan Vehicle Server v2 on port ${PORT}`));
+async function start(port = process.env.PORT || 3000) {
+  await bootstrap();
+  return new Promise(ok => { const s = app.listen(port, () => { console.log(`✅ Bashan portal on port ${s.address().port}`); ok(s); }); });
+}
+if (require.main === module) start();
+module.exports = { app, start };

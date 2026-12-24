@@ -1,18 +1,21 @@
 {
-  "name": "bashan-vehicle-server",
-  "version": "1.0.0",
-  "description": "Bashan Radiators — Israel Vehicle Data Proxy Server",
+  "name": "bashan-b2b-portal",
+  "version": "3.0.0",
+  "description": "Bashan Radiators — B2B self-service portal and Israel vehicle data proxy",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "node --watch index.js",
+    "demo": "node src/demo.js",
+    "test": "node --test"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.18.2",
-    "node-fetch": "^2.7.0"
+    "node-fetch": "^2.7.0",
+    "nodemailer": "^7.0.0"
   },
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=22.13.0"
   }
 }

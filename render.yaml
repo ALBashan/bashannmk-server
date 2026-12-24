@@ -1,0 +1,25 @@
+# Render Blueprint: one web service with a persistent disk for the SQLite database.
+services:
+  - type: web
+    name: bashan-portal
+    runtime: node
+    plan: starter            # a disk needs a paid plan
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /status
+    disk:
+      name: portal-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_EMAIL     # sync: false = Render asks for the value; it never enters the repository
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -7,6 +7,7 @@ const A = require('./src/auth');
 const { seedCatalog } = require('./src/seed');
 const { lookup } = require('./src/vehicle');
 
+process.env.PUBLIC_URL ||= process.env.RENDER_EXTERNAL_URL || '';
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1));

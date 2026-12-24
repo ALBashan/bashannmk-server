@@ -25,6 +25,11 @@ parts catalogue. Rebuild it with `tools/build_catalog.py` when Bashan has newer 
 Stock is not published, so it is left unknown: such parts can be ordered and Bashan confirms availability.
 
 Then in Admin: import current prices and stock (CSV), fill in Settings (VAT, delivery, returns, bank details), and approve customers.
+### Render
+
+`render.yaml` describes the service. In Render choose New > Blueprint, this repository and branch, and enter the administrator's email and password.
+`PUBLIC_URL` defaults to the onrender.com address; set it when a custom domain is added.
+
 Run a single process: rate limits are kept in memory and the database is a local file.
 
 The original `GET /vehicle/:plate` endpoint is unchanged. The service JSON that used to be at `/` is now at `/status`.

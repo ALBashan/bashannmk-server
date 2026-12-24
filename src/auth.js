@@ -43,8 +43,10 @@ const approved = (req, _res, next) => next(!req.user ? new Err(401, 'login') : r
 const canBuy = guard(r => r.company && r.user.role !== 'viewer');
 const isOwner = guard(r => r.user.role === 'owner' && !r.viaKey);
 
+// Render sits behind Cloudflare, which always overwrites this header; the hop count in X-Forwarded-For varies there.
+const clientIp = r => (process.env.RENDER && r.headers['cf-connecting-ip']) || r.ip;
 // In-memory limiter: enough for a single process.
-function limit(max, minutes, key = r => r.ip) {
+function limit(max, minutes, key = clientIp) {
   const hits = new Map();
   setInterval(() => { const n = Date.now(); for (const [k, v] of hits) if (v.until < n) hits.delete(k); }, 6e4).unref();
   return (req, _res, next) => {

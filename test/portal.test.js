@@ -1,17 +1,17 @@
-process.env.DB_FILE = ':memory:'; process.env.ADMIN_EMAIL = 'a@x.co'; process.env.ADMIN_PASSWORD = 'admin-pass-1';
+process.env.DB_FILE = ':memory:'; process.env.SEED_CATALOG = '0'; process.env.ADMIN_EMAIL = 'a@x.co'; process.env.ADMIN_PASSWORD = 'admin-pass-1';
 const test = require('node:test'), assert = require('node:assert/strict'), http = require('http');
 const REC = { mispar_rechev: 12345678, tozeret_nm: 'טויוטה יפן', kinuy_mishari: 'COROLLA HSD', shnat_yitzur: 2016, misgeret: 'SECRETVIN' };
 const gov = http.createServer((q, s) => { const u = new URL(q.url, 'http://x'), f = u.searchParams.get('filters'); s.end(JSON.stringify({ result: { records: f ? (f.includes('12345678') ? [REC] : []) : [REC] } })); });
 let base, srv;
 const client = (key) => { let cookie = ''; return async (m, p, b) => { const r = await fetch(base + '/api' + p, { method: m, headers: { ...(b || m !== 'GET' ? { 'content-type': 'application/json' } : {}), cookie, ...(key ? { authorization: 'Bearer ' + key } : {}) }, body: m === 'GET' ? undefined : JSON.stringify(b || {}) }); const c = r.headers.get('set-cookie'); if (c) cookie = c.split(';')[0]; return { s: r.status, ...(await r.json().then(j => Array.isArray(j) ? { list: j } : j)) }; }; };
 test.before(async () => { await new Promise(r => gov.listen(0, r)); process.env.GOV_API = `http://127.0.0.1:${gov.address().port}/`; srv = await require('../index').start(0); base = 'http://127.0.0.1:' + srv.address().port; });
-test.after(() => { srv.close(); gov.close(); });
+test.after(() => { gov.close(); srv?.close(); });
 
 test('customer can run the whole cycle alone', async () => {
   const A = client(), C = client(), guest = client(), D = client();
   assert.equal((await A('POST', '/login', { email: 'a@x.co', password: 'admin-pass-1' })).s, 200);
   assert.equal((await guest('GET', '/admin/orders')).s, 401);
-  const imp = await A('POST', '/admin/import', { rows: [{ sku: 'R1', category: 'radiator', name_en: 'Rad', oem: 'AB-1', price: 10000, stock: 10, breaks: [{ qty: 5, pct: 10 }], fitments: [{ make: 'Toyota', model: 'Corolla', year_from: 2013, year_to: 2018 }] }, { sku: 'T1', category: 'turbo', name_en: 'Turbo', price: null, stock: 0 }] });
+  const imp = await A('POST', '/admin/import', { rows: [{ sku: 'R1', category: 'radiator', name_en: 'Rad', oem: 'AB-1', price: 10000, stock: 10, breaks: [{ qty: 5, pct: 10 }], fitments: [{ make: 'טויוטה', model: 'Corolla', year_from: 2013, year_to: 2018 }] }, { sku: 'T1', category: 'turbo', name_en: 'Turbo', price: null, stock: 0 }] });
   assert.equal(imp.created, 2);
   const bad = await A('POST', '/admin/import', { rows: [{ sku: 'OK', category: 'fan', name_en: 'x' }, { sku: 'NO', category: 'zzz', name_en: 'x' }] });
   assert.deepEqual([bad.error, bad.row], ['import_row', 3]);
@@ -22,14 +22,15 @@ test('customer can run the whole cycle alone', async () => {
   assert.equal((await C('GET', '/admin/orders')).s, 403);
   assert.equal((await guest('GET', '/products')).items[0].price, undefined);
   assert.equal((await C('GET', '/products')).items[0].price, undefined);
+  assert.equal((await guest('GET', '/products')).items[0].list, 10000);
   assert.equal((await C('POST', '/cart', { id: 1, qty: 1 })).error, 'not_approved');
   for (const id of [1, 2]) assert.equal((await A('PATCH', '/admin/companies/' + id, { status: 'approved', discount: 20, credit_limit: 100000 })).s, 200);
 
   const car = await C('GET', '/plate/123-45-678');
-  assert.equal(car.make, 'Toyota'); assert.ok(!JSON.stringify(car).includes('SECRETVIN'));
+  assert.equal(car.make, 'טויוטה'); assert.ok(!JSON.stringify(car).includes('SECRETVIN'));
   assert.equal((await C('GET', '/plate/9999999')).error, 'plate_not_found');
-  assert.equal((await C('GET', `/products?make=${car.make}&model=${encodeURIComponent(car.model)}&year=2016`)).total, 1);
-  assert.equal((await C('GET', `/products?make=Toyota&model=Corolla&year=2020`)).total, 0);
+  assert.equal((await C('GET', `/products?make=${encodeURIComponent(car.make)}&model=${encodeURIComponent(car.model)}&year=2016`)).total, 1);
+  assert.equal((await C('GET', `/products?make=${encodeURIComponent('טויוטה')}&model=Corolla&year=2020`)).total, 0);
 
   assert.deepEqual((await C('POST', '/quick', { lines: [{ code: 'ab1', qty: 5 }, { code: 'zz', qty: 1 }, { code: 'T1', qty: 1 }] })).missing, ['zz', 'T1']);
   const cart = await C('GET', '/cart');
@@ -96,4 +97,16 @@ test('original vehicle endpoint is unchanged', async () => {
   const r = await fetch(base + '/vehicle/12345678'), j = await r.json();
   assert.equal(r.headers.get('access-control-allow-origin'), '*'); assert.equal(j.data.make, 'טויוטה יפן'); assert.equal(j.data.vin, 'SECRETVIN');
   assert.equal((await fetch(base + '/vehicle/1')).status, 400);
+});
+
+test('a part with unpublished stock can be ordered; catalogue seed is valid', async () => {
+  const A = client(), C = client();
+  await A('POST', '/login', { email: 'a@x.co', password: 'admin-pass-1' }); await C('POST', '/login', { email: 'c2@x.co', password: 'password1' });
+  const p = await A('POST', '/admin/products', { sku: 'N1', category: 'fan', name_he: 'מאוורר', price: 1000, stock: '' });
+  await C('POST', '/cart', { id: p.id, qty: 3 });
+  assert.equal((await C('POST', '/checkout', { method: 'pickup', branch: 'azor', payment: 'credit' })).s, 200);
+  assert.equal((await C('GET', '/products/' + p.id)).stock, null);
+  const { CATEGORIES } = require('../src/catalog'), seed = require('../seed/catalog.json');
+  assert.equal(new Set(seed.map(x => x.sku)).size, seed.length);
+  for (const x of seed) { assert.ok(CATEGORIES.includes(x.category) && x.name_he); assert.ok(x.price === null || (Number.isInteger(x.price) && x.price > 0)); }
 });

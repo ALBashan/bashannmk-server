@@ -6,6 +6,7 @@ const file = process.env.DB_FILE || path.join(process.env.DATA_DIR || path.join(
 if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
 const db = new DatabaseSync(file);
 
+// products.stock NULL means the level is not published: orderable, and Bashan confirms availability.
 // All money columns are integers in agorot (1/100 ILS), before VAT unless named "total".
 db.exec(`
 PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
@@ -25,7 +26,7 @@ CREATE TABLE IF NOT EXISTS addresses(id INTEGER PRIMARY KEY, company_id INTEGER 
 CREATE TABLE IF NOT EXISTS vehicles(id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL REFERENCES companies(id), plate TEXT NOT NULL, make TEXT, model TEXT, year INTEGER, note TEXT, UNIQUE(company_id, plate));
 CREATE TABLE IF NOT EXISTS products(
   id INTEGER PRIMARY KEY, sku TEXT NOT NULL UNIQUE, category TEXT NOT NULL, name_ar TEXT, name_he TEXT, name_en TEXT,
-  brand TEXT, oem TEXT, condition TEXT NOT NULL DEFAULT 'new', price INTEGER, stock INTEGER NOT NULL DEFAULT 0,
+  brand TEXT, oem TEXT, condition TEXT NOT NULL DEFAULT 'new', price INTEGER, stock INTEGER,
   specs TEXT, image TEXT, breaks TEXT NOT NULL DEFAULT '[]', active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS fitments(id INTEGER PRIMARY KEY, product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE, make TEXT NOT NULL, model TEXT NOT NULL, year_from INTEGER, year_to INTEGER);
 CREATE INDEX IF NOT EXISTS fit_make ON fitments(make, model);
@@ -67,7 +68,7 @@ function tx(fn) {
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
-const DEFAULTS = { vat: 18, shipping: 0, free_shipping_from: 0, min_order: 0, return_days: 14, bank_details: '', demo: false };
+const DEFAULTS = { vat: 18, shipping: 0, free_shipping_from: 0, min_order: 0, return_days: 10, bank_details: '', demo: false };
 function settings() {
   const s = { ...DEFAULTS };
   for (const r of all('SELECT * FROM settings')) s[r.key] = JSON.parse(r.value);

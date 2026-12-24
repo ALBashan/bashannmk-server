@@ -72,12 +72,18 @@ const PICS = {
   heater: core(38, 14, 62, 52, 7, C) + rect(28, 12, 11, 56, D, 3) + rect(99, 12, 6, 56, D, 2) + rect(6, 20, 23, 6, R, 2) + rect(6, 34, 23, 6, B, 2),
   compressor: rect(44, 14, 58, 52, M, 10) + rect(56, 8, 26, 10, D, 3) + rect(62, 14, 4, 52, L) + rect(76, 14, 4, 52, L) + circ(34, 40, 27, D) + circ(34, 40, 20, M) + circ(34, 40, 9, D),
   valve: rect(40, 12, 40, 56, M, 5) + circ(60, 28, 8, D) + circ(60, 52, 10, D) + circ(60, 28, 4, '#fff') + circ(60, 52, 5, '#fff') + rect(52, 3, 16, 10, D, 3),
+  blower: circ(60, 40, 34, D) + Array.from({ length: 20 }, (_, i) => `<rect transform="rotate(${i * 18} 60 40)" x="58" y="9" width="4" height="13" fill="${L}"/>`).join('') + circ(60, 40, 15, M) + circ(60, 40, 5, '#fff'),
+  drier: rect(44, 14, 32, 62, M, 9) + rect(50, 14, 6, 62, L) + rect(40, 8, 40, 11, D, 3) + rect(26, 10, 16, 6, C, 2) + rect(78, 10, 16, 6, C, 2) + rect(54, 2, 12, 8, D, 2),
+  clutch: circ(60, 40, 35, D) + circ(60, 40, 29, M) + circ(60, 40, 23, D) + circ(60, 40, 18, L) + [0, 120, 240].map(a => `<circle transform="rotate(${a} 60 40)" cx="60" cy="28" r="3.5" fill="${D}"/>`).join('') + circ(60, 40, 6, D),
+  transport: rect(8, 18, 66, 42, L, 3) + rect(8, 18, 66, 7, B, 3) + `<path d="M77 30h18l14 15v15H77z" fill="${D}"/><path d="M83 35h10l9 10H83z" fill="#cfe4f6"/>` + rect(60, 10, 24, 14, M, 3) + circ(28, 64, 9, D) + circ(28, 64, 4, L) + circ(92, 64, 9, D) + circ(92, 64, 4, L),
+  misc: rect(20, 24, 32, 50, B, 8) + rect(28, 14, 16, 11, D, 3) + rect(62, 46, 40, 14, C, 3) + rect(56, 42, 12, 22, D, 3) + rect(96, 42, 12, 22, D, 3) + circ(82, 22, 13, D) + circ(82, 22, 7, '#fff'),
+  other: rect(24, 10, 72, 60, L, 4) + rect(24, 10, 72, 13, D, 4) + [31, 43, 55].map(y => rect(32, y, 34, 5, M) + rect(74, y, 14, 5, C)).join(''),
   turbo: circ(40, 44, 29, M) + rect(38, 6, 36, 18, M, 3) + circ(40, 44, 19, D) + blades(40, 44, 17, 9, L) + circ(40, 44, 4, '#fff') + rect(68, 34, 16, 20, D) + circ(95, 44, 20, C) + rect(95, 60, 18, 13, C, 3),
 };
 for (const k in PICS) PICS[k] = svg(PICS[k]);
 export const pic = p => p.image ? h`<img src="${p.image}" alt="" loading="lazy">` : PICS[p.category] || PICS.radiator;
 export const catPic = c => PICS[c];
-export const logo = new Safe('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#12356b"/><path d="M6 7v18" stroke="#e8452c" stroke-width="4" stroke-linecap="round"/><path d="M26 7v18" stroke="#4aa8ee" stroke-width="4" stroke-linecap="round"/><path d="M9 10h14M9 16h14M9 22h14" stroke="#ffc91f" stroke-width="2.6"/></svg>');
+export const logo = h`<img src="/logo.png" width="96" height="68" alt="בשן רדיאטורים וחלפים">`;
 const ic = d => new Safe(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`);
 export const icons = { cart: ic('<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16" cy="19.5" r="1.4"/>'), bell: ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>'), user: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'), out: ic('<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>') };
 // Hot coolant enters on one side and leaves cold on the other.

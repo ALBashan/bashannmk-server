@@ -4,6 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const { get, insert, now } = require('./src/db');
 const A = require('./src/auth');
+const { seedCatalog } = require('./src/seed');
 const { lookup } = require('./src/vehicle');
 
 const app = express();
@@ -63,6 +64,7 @@ async function bootstrap() {
 }
 async function start(port = process.env.PORT || 3000) {
   await bootstrap();
+  seedCatalog();
   return new Promise(ok => { const s = app.listen(port, () => { console.log(`✅ Bashan portal on port ${s.address().port}`); ok(s); }); });
 }
 if (require.main === module) start();

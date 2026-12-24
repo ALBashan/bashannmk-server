@@ -68,10 +68,10 @@ function product(b) {
   if ('sku' in b) row.sku = need(b.sku, 'sku', 60);
   if ('category' in b) { if (!CATEGORIES.includes(b.category)) throw new Err(400, 'invalid', { field: 'category' }); row.category = b.category; }
   for (const f of ['name_ar', 'name_he', 'name_en', 'brand', 'oem', 'specs']) if (f in b) row[f] = str(b[f], 500);
-  if ('image' in b) { row.image = str(b.image, 500); if (row.image && !/^https:\/\//.test(row.image)) throw new Err(400, 'invalid', { field: 'image' }); }
+  if ('image' in b) { row.image = str(b.image, 500); if (row.image && !/^(https:\/\/|\/parts\/)/.test(row.image)) throw new Err(400, 'invalid', { field: 'image' }); }
   if ('condition' in b) row.condition = b.condition === 'refurb' ? 'refurb' : 'new';
   if ('price' in b) row.price = b.price === '' || b.price == null ? null : int(b.price, 'price');
-  if ('stock' in b) row.stock = int(b.stock || 0, 'stock');
+  if ('stock' in b) row.stock = b.stock === '' || b.stock == null ? null : int(b.stock, 'stock');
   if ('active' in b) row.active = b.active ? 1 : 0;
   if ('breaks' in b) { if (!Array.isArray(b.breaks)) throw new Err(400, 'invalid', { field: 'breaks' }); row.breaks = JSON.stringify(b.breaks.map(x => { const pct = Number(x.pct); if (!(pct > 0 && pct <= 90)) throw new Err(400, 'invalid', { field: 'breaks' }); return { qty: int(x.qty, 'breaks', 2), pct }; })); }
   return row;
@@ -92,7 +92,15 @@ function save(b, id) {
   }
   return id;
 }
-r.get('/products', wrap(() => { const f = {}; for (const x of all('SELECT * FROM fitments')) (f[x.product_id] ??= []).push(x); return all('SELECT * FROM products ORDER BY id DESC').map(p => ({ ...p, breaks: JSON.parse(p.breaks), fitments: f[p.id] || [] })); }));
+const editable = p => ({ ...p, breaks: JSON.parse(p.breaks), fitments: all('SELECT make,model,year_from,year_to FROM fitments WHERE product_id=?', p.id) });
+r.get('/products', wrap(req => {
+  if (req.query.all) return all('SELECT * FROM products ORDER BY id').map(editable);
+  const like = `%${str(req.query.q, 100).replace(/[\\%_]/g, '\\$&')}%`, page = Math.max(1, Number(req.query.page) || 1), size = 100;
+  const where = "WHERE COALESCE(sku,'')||' '||COALESCE(oem,'')||' '||COALESCE(name_he,'')||' '||COALESCE(name_en,'')||' '||COALESCE(specs,'') LIKE ? ESCAPE '\\'";
+  const total = Number(get(`SELECT COUNT(*) n FROM products ${where}`, like).n);
+  return { total, pages: Math.ceil(total / size), items: all(`SELECT * FROM products ${where} ORDER BY id LIMIT ? OFFSET ?`, like, size, (page - 1) * size) };
+}));
+r.get('/products/:id', wrap(req => editable(find('products', req.params.id))));
 r.post('/products', wrap(req => ({ id: tx(() => save(req.body)) })));
 r.patch('/products/:id', wrap(req => { tx(() => save(req.body, find('products', req.params.id).id)); }));
 // Upsert by SKU; one bad row rejects the whole file so it is never half applied.

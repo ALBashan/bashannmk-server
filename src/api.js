@@ -57,7 +57,7 @@ r.post('/login', authLimit, loginByEmail, wrap(async (req, res) => {
 r.post('/logout', wrap((req, res) => A.endSession(req, res)));
 r.post('/forgot', A.limit(5, 15), wrap(req => {
   const u = get('SELECT * FROM users WHERE email=? AND active=1', str(req.body.email).toLowerCase());
-  if (u && mail.enabled) mail.send(u.email, 'Bashan — password reset / איפוס סיסמה / إعادة تعيين كلمة المرور', resetLink(u.id));
+  if (u && mail.enabled) mail.send(u.email, 'איפוס סיסמה — פורטל בשן', resetLink(u.id));
   return { mail: mail.enabled };
 }));
 function resetLink(userId) {
@@ -91,12 +91,14 @@ const buyerOf = req => req.company?.status === 'approved' ? req.company : null;
 function view(p, req) {
   const c = buyerOf(req), staff = req.user?.role === 'admin';
   const o = { id: p.id, sku: p.sku, category: p.category, name_ar: p.name_ar, name_he: p.name_he, name_en: p.name_en, brand: p.brand, oem: p.oem, condition: p.condition, specs: p.specs, image: p.image, stock: p.stock, quote: p.price == null };
-  if (c || staff) { o.price = O.unitPrice(p, c); o.list = p.price; o.breaks = O.breaksOf(p).map(b => ({ qty: b.qty, price: O.unitPrice(p, c, b.qty) })); }
+  // The list price is public on Bashan's own site; the company price needs an approved account.
+  o.list = p.price;
+  if (c || staff) { o.price = O.unitPrice(p, c); o.breaks = O.breaksOf(p).map(b => ({ qty: b.qty, price: O.unitPrice(p, c, b.qty) })); }
   return o;
 }
 const norm = s => String(s || '').toLowerCase().replace(/[\s\-./]/g, '');
 function search(q) {
-  let rows = all('SELECT * FROM products WHERE active=1 ORDER BY stock=0, id');
+  let rows = all("SELECT * FROM products WHERE active=1 ORDER BY category='other', COALESCE(stock,1)=0, id");
   if (q.category) rows = rows.filter(p => p.category === q.category);
   if (q.condition) rows = rows.filter(p => p.condition === q.condition);
   if (q.brand) rows = rows.filter(p => p.brand === q.brand);
@@ -110,7 +112,7 @@ function search(q) {
   if (q.q) {
     const fits = {}; for (const f of all('SELECT product_id,make,model FROM fitments')) fits[f.product_id] = (fits[f.product_id] || '') + ' ' + f.make + ' ' + f.model;
     const words = String(q.q).slice(0, 100).split(/\s+/).filter(Boolean).map(norm);
-    rows = rows.filter(p => { const h = norm([p.sku, p.oem, p.name_ar, p.name_he, p.name_en, p.brand, fits[p.id]].join(' ')); return words.every(w => h.includes(w)); });
+    rows = rows.filter(p => { const h = norm([p.sku, p.oem, p.name_ar, p.name_he, p.name_en, p.brand, p.specs, fits[p.id]].join(' ')); return words.every(w => h.includes(w)); });
   }
   return rows;
 }
@@ -122,6 +124,7 @@ r.get('/facets', wrap(() => ({
   brands: all("SELECT DISTINCT brand b FROM products WHERE active=1 AND brand<>'' ORDER BY b").map(x => x.b),
   counts: Object.fromEntries(all('SELECT category c, COUNT(*) n FROM products WHERE active=1 GROUP BY c').map(x => [x.c, Number(x.n)])),
   models: all('SELECT DISTINCT make, model FROM fitments ORDER BY make, model'),
+  stock: !!get('SELECT 1 FROM products WHERE stock IS NOT NULL LIMIT 1'),
 })));
 r.get('/products/:id', wrap(req => {
   const p = get('SELECT * FROM products WHERE id=? AND active=1', Number(req.params.id) || 0);

@@ -26,21 +26,19 @@ async function lookup(plate, { loose = false } = {}) {
   } : null;
 }
 
-// The registry gives makes in Hebrew with a country ("טויוטה יפן"); the catalogue stores English makes.
+// The registry adds a country and its own spelling ("טויוטה יפן"); the catalogue uses one Hebrew spelling per make.
 const MAKES = {
-  'טויוטה': 'Toyota', 'יונדאי': 'Hyundai', 'קיה': 'Kia', 'מאזדה': 'Mazda', 'מזדה': 'Mazda', 'פולקסווגן': 'Volkswagen', 'סקודה': 'Skoda',
-  'סיאט': 'Seat', 'רנו': 'Renault', "פיג'ו": 'Peugeot', 'פיגו': 'Peugeot', 'סיטרואן': 'Citroen', 'פורד': 'Ford', 'שברולט': 'Chevrolet',
-  'ניסאן': 'Nissan', 'ניסן': 'Nissan', 'מיצובישי': 'Mitsubishi', 'סוזוקי': 'Suzuki', 'סובארו': 'Subaru', 'הונדה': 'Honda',
-  'מרצדס': 'Mercedes-Benz', 'ב.מ.וו': 'BMW', 'ב מ וו': 'BMW', 'אאודי': 'Audi', 'אודי': 'Audi', 'פיאט': 'Fiat', 'איסוזו': 'Isuzu', "דאצ'יה": 'Dacia',
-  'דאציה': 'Dacia', 'אופל': 'Opel', 'וולוו': 'Volvo', 'דאף': 'DAF', 'סקניה': 'Scania', 'מאן': 'MAN', 'איווקו': 'Iveco', "ג'יפ": 'Jeep', 'לקסוס': 'Lexus',
+  'מזדה': 'מאזדה', 'פולקסוואגן': 'פולקסווגן', 'אודי': 'אאודי', 'פיגו': "פיג'ו", 'ניסן': 'ניסאן', 'דאציה': "דאצ'יה", 'מרצדס': 'מרצדס', 'ב מ וו': 'ב.מ.וו', 'ב.מ.וו.': 'ב.מ.וו',
+  'אלפא רומיאו': 'אלפא רומיאו', 'לנד רובר': 'לנדרובר', 'לאנד רובר': 'לנדרובר', 'סאנגיונג': 'סאנגיונג', 'סאנג יונג': 'סאנגיונג', "ג'יפ": "ג'יפ", 'גיפ': "ג'יפ", 'שברולט': 'שברולט',
 };
+for (const m of ['טויוטה', 'לקסוס', 'יונדאי', 'קיה', 'מאזדה', 'פולקסווגן', 'סקודה', 'סיאט', 'אאודי', 'רנו', "דאצ'יה", "פיג'ו", 'סיטרואן', 'פורד', 'ביואיק', 'קאדילק', 'אופל', 'ניסאן', 'אינפיניטי', 'מיצובישי', 'סוזוקי', 'סובארו', 'הונדה', 'ב.מ.וו', 'מיני', 'וולוו', 'פיאט', 'איסוזו', 'קרייזלר', "דודג'", 'דייהטסו', 'דאף', 'סקניה', 'מאן', 'איווקו']) MAKES[m] = m;
 function normalizeMake(raw) {
-  const s = String(raw || '').trim();
+  const s = String(raw || '').replace(/[׳’`]/g, "'").trim();
   const hit = Object.keys(MAKES).find(k => s === k || s.startsWith(k + ' ') || s.startsWith(k + '-'));
   return hit ? MAKES[hit] : s;
 }
-const squash = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\u0590-\u06FF]+/g, ' ').trim();
+const squash = s => String(s || '').toUpperCase().replace(/-/g, '').replace(/[^A-Z0-9\u0590-\u06FF]+/g, ' ').trim();
 // "COROLLA" fits "COROLLA HSD", but "I2" must not fit "I20": compare on whole words.
-const modelFits = (fit, model) => ` ${squash(model)} `.includes(` ${squash(fit)} `);
+const modelFits = (fit, model) => !!fit && ` ${squash(model)} `.includes(` ${squash(fit)} `);
 
 module.exports = { lookup, normalizeMake, modelFits };

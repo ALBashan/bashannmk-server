@@ -22,17 +22,17 @@ logout = خروج | יציאה | Sign out
 cart = السلة | עגלה | Cart
 alerts = الإشعارات | התראות | Notifications
 language = اللغة | שפה | Language
-demo = نسخة تجريبية: المنتجات والأسعار والحسابات المعروضة ليست حقيقية | גרסת הדגמה: המוצרים, המחירים והחשבונות אינם אמיתיים | Demo: the parts, prices and accounts shown are not real
+demo = نسخة تجريبية: المنتجات والأسعار والحسابات المعروضة ليست حقيقية | גרסת הדגמה: החשבונות וההזמנות אינם אמיתיים. המחירים ממחירון בשן שפורסם ב־11/2023 | Demo: the parts, prices and accounts shown are not real
 hero_h = اكتب رقم اللوحة. تصلك القطعة المناسبة. | מקלידים מספר רישוי. מקבלים את החלק המתאים. | Type the plate. Get the part that fits.
-hero_p = تبريد محركات، تكييف مركبات وتوربو للكراجات والأساطيل والتجار. الطلب والتسعير والتصليح والإرجاع من مكان واحد. | קירור מנוע, מיזוג לרכב וטורבו למוסכים, לציי רכב ולסוחרים. הזמנה, הצעת מחיר, תיקון והחזרה במקום אחד. | Engine cooling, vehicle A/C and turbos for garages, fleets and dealers. Order, quote, repair and return in one place.
+hero_p = تبريد محركات، تكييف مركبات وتوربو للكراجات والأساطيل والتجار. الطلب والتسعير والتصليح والإرجاع من مكان واحد. | ייצור, ייבוא ושיווק חלפים לרכב, תעשייה וחקלאות. קירור מנוע, מיזוג אוויר וטורבו — מחיפוש החלק ועד ההזמנה, התיקון והזיכוי, הכול באתר. | Engine cooling, vehicle A/C and turbos for garages, fleets and dealers. Order, quote, repair and return in one place.
 find_part = ابحث عن القطع | חיפוש חלקים | Find parts
 plate = رقم اللوحة | מספר רישוי | Plate number
 browse = تصفح الكتالوج | לקטלוג | Browse the catalogue
 groups = مجموعات القطع | קבוצות המוצרים | Product groups
 parts_n = قطعة | פריטים | parts
 self_h = كل ما كنت تتصل من أجله، تنجزه هنا بنفسك | כל מה שהתקשרתם בשבילו, עושים כאן לבד | Everything you used to phone for, done here
-self1 = أسعارك والمخزون | המחירים והמלאי שלכם | Your prices and stock
-self1p = سعر شركتك وخصم الكميات والمخزون المتاح لكل قطعة. | המחיר של החברה שלכם, הנחות כמות ומלאי זמין לכל פריט. | Your company price, volume breaks and available stock on every part.
+self1 = أسعارك والمخزون | המחירים שלכם | Your prices and stock
+self1p = سعر شركتك وخصم الكميات والمخزون المتاح لكل قطعة. | המחיר של החברה שלכם והנחות כמות, על אלפי מק״טים. | Your company price, volume breaks and available stock on every part.
 self2 = طلب من Excel | הזמנה מאקסל | Order from Excel
 self2p = الصق عمود الأرقام والكميات، أو أعد طلباً سابقاً بضغطة. | מדביקים עמודות מק״ט וכמות, או חוזרים על הזמנה קודמת בלחיצה. | Paste part numbers and quantities, or repeat a past order in one click.
 self3 = عرض سعر وتصنيع خاص | הצעת מחיר וייצור מיוחד | Quotes and custom builds
@@ -43,8 +43,8 @@ self5 = إرجاع وكفالة | החזרות ואחריות | Returns and warr
 self5p = افتح طلب إرجاع من الطلبية نفسها، والرصيد يُقيَّد في حسابك. | פותחים החזרה מתוך ההזמנה, והזיכוי נרשם בחשבון. | Open a return from the order itself; the credit posts to your account.
 self6 = كشف حساب وموظفون | כרטסת ועובדים | Statement and staff
 self6p = رصيدك وحد الائتمان، مع صلاحيات وسقف شراء لكل موظف. | יתרה ומסגרת אשראי, עם הרשאות ותקרת רכש לכל עובד. | Balance and credit limit, with permissions and a spending cap per employee.
-about_h = مصنع ومستورد في مكان واحد | מפעל ויבואן תחת קורת גג אחת | A factory and an importer in one
-about_p = تصنّع باشان مبرّدات الماء والزيت والهواء ووحدات التكييف وتجمّعها وتجددها، وتستورد قطع الغيار للمركبات والصناعة والزراعة. | בשן מייצרת, מרכיבה ומשפצת מצנני מים, שמן ואוויר ומערכות מיזוג, ומייבאת חלפים לרכב, לתעשייה ולחקלאות. | Bashan builds, assembles and refurbishes water, oil and air coolers and A/C units, and imports parts for vehicles, industry and agriculture.
+about_h = مصنع ومستورد في مكان واحد | מפעל, יבואן ורשת סניפים | A factory and an importer in one
+about_p = تصنّع باشان مبرّدات الماء والزيت والهواء ووحدات التكييف وتجمّعها وتجددها، وتستورد قطع الغيار للمركبات والصناعة والزراعة. | מפעל ייצור, הרכבה ושיפוץ של מצנני מים (רדיאטורים), מצנני שמן, אינטרקולר ומערכות מיזוג אוויר, עם ניסיון של מעל 60 שנה. לצדו ייבוא והפצה של חלפים למיזוג ולמגדשי טורבו, ומרכז לוגיסטי של מעל 3,000 מ״ר בשקד. | Bashan builds, assembles and refurbishes water, oil and air coolers and A/C units, and imports parts for vehicles, industry and agriculture.
 c_radiator = مبرّدات المحرك | רדיאטורים | Radiators
 c_fan = مراوح | מאווררים | Fans
 c_oilcooler = مبرّدات الزيت | מצנני שמן | Oil coolers
@@ -54,7 +54,7 @@ c_condenser = مكثّفات التكييف | מעבים | Condensers
 c_evaporator = مبخّرات | מאיידים | Evaporators
 c_heater = مبرّدات التدفئة | רדיאטורי חימום | Heater cores
 c_compressor = كمبروسرات | מדחסים | Compressors
-c_valve = صمّامات ووصلات | שסתומים ואביזרים | Valves & fittings
+c_valve = صمّامات ووصلات | בוכנות ספיקה | Valves & fittings
 c_turbo = توربو | טורבו | Turbochargers
 b_nachshonim = نحشونيم | נחשונים | Nachshonim
 b_azor = آزور | אזור | Azor
@@ -84,7 +84,7 @@ saved = تم الحفظ | נשמר | Saved
 in_stock = متوفر | במלאי | In stock
 low_stock = بقي | נותרו | Only
 out_stock = غير متوفر | אזל | Out of stock
-login_price = ادخل لرؤية سعرك | היכנסו לצפייה במחיר | Sign in to see your price
+login_price = ادخل لرؤية سعرك | היכנסו למחיר החברה שלכם | Sign in to see your price
 pending_price = السعر يظهر بعد اعتماد الحساب | המחיר יוצג לאחר אישור החשבון | Price shows once your account is approved
 ask_quote = اطلب عرض سعر | בקשת הצעת מחיר | Request a quote
 add = أضف للسلة | הוספה לעגלה | Add to cart
@@ -234,7 +234,7 @@ reason = السبب | סיבה | Reason
 r_unused = غير مستعملة ولم أعد أحتاجها | לא בשימוש ואין בה צורך | Unused, no longer needed
 r_wrong = وصلتني قطعة خاطئة | נשלח חלק שגוי | Wrong part delivered
 r_defect = عيب أو كفالة | פגם או אחריות | Faulty, warranty claim
-return_rule = الإرجاع خلال {n} يوماً من الاستلام يُعتمد فوراً للقطع غير المستعملة. مطالبات الكفالة تُفحص أولاً. | החזרה בתוך {n} ימים מהמסירה מאושרת מיד לחלק שלא היה בשימוש. תביעות אחריות נבדקות תחילה. | Returns of unused parts within {n} days of completion are approved at once. Warranty claims are inspected first.
+return_rule = الإرجاع خلال {n} يوماً من الاستلام يُعتمد فوراً للقطع غير المستعملة. مطالبات الكفالة تُفحص أولاً. | החזרה בתוך {n} ימים מהשלמת ההזמנה מאושרת מיד לחלק שלא היה בשימוש. תביעות אחריות נבדקות תחילה. | Returns of unused parts within {n} days of completion are approved at once. Warranty claims are inspected first.
 return_approved = تم اعتماد الإرجاع. سلّم القطعة إلى أي فرع مع هذا الرقم. | ההחזרה אושרה. מסרו את החלק בכל סניף עם המספר הזה. | Return approved. Hand the part in at any branch with this number.
 refund = الرصيد المتوقع | זיכוי צפוי | Expected credit
 valid_until = ساري حتى | בתוקף עד | Valid until
@@ -323,7 +323,7 @@ a_import_p = الأعمدة: sku, category, name_ar, name_he, name_en, brand, oe
 a_template = تنزيل المنتجات كملف CSV | הורדת המוצרים כ־CSV | Download products as CSV
 a_imported = أضيف {a} وحُدّث {b} | נוספו {a}, עודכנו {b} | {a} added, {b} updated
 stock = المخزون | מלאי | Stock
-image = رابط الصورة (https) | קישור לתמונה (https) | Image link (https)
+image = رابط الصورة (https) | תמונה (https או /parts/…) | Image link (https)
 a_price = السعر الأساسي ₪ (فارغ = عرض سعر) | מחיר בסיס ₪ (ריק = הצעת מחיר) | Base price ₪ (empty = by quote)
 a_breaks = خصم الكميات، مثل 5:5; 20:9 | הנחות כמות, למשל 5:5; 20:9 | Volume breaks, e.g. 5:5; 20:9
 a_fit = المركبات، مثل Toyota/Corolla/2013/2018; … | רכבים, למשל Toyota/Corolla/2013/2018; … | Vehicles, e.g. Toyota/Corolla/2013/2018; …
@@ -363,24 +363,47 @@ e_expired = انتهت صلاحية السعر. اطلب تجديده برسال
 e_over_limit = المبلغ أعلى من سقفك. يوافق عليه مدير الشركة. | הסכום מעל התקרה שלך. נדרש אישור מנהל. | Above your cap. A company manager must approve it.
 e_slow_down = محاولات كثيرة. انتظر بضع دقائق. | יותר מדי ניסיונות. המתינו מספר דקות. | Too many attempts. Wait a few minutes.
 e_not_self = لا يمكنك تعديل صلاحيتك بنفسك | לא ניתן לשנות את ההרשאה של עצמך | You cannot change your own access
-e_not_found = غير موجود | לא נמצא | Not found
+e_not_found = غير موجود | העמוד או הפריט לא נמצאו | Not found
 e_sku_taken = رقم القطعة مستعمل | המק״ט כבר קיים | That part number is taken
 e_import_row = خطأ في السطر {row}: {field}. لم يُستورد شيء. | שגיאה בשורה {row}: {field}. לא יובא דבר. | Error on row {row}: {field}. Nothing was imported.
 e_required = أكمل الحقل: {field} | יש למלא: {field} | Please fill in: {field}
 e_invalid = قيمة غير صالحة: {field} | ערך לא תקין: {field} | Invalid value: {field}
 e_server = حدث خطأ لدينا ولم يُحفظ الإجراء. حاول ثانية. | אירעה שגיאה והפעולה לא נשמרה. נסו שוב. | Something failed on our side and nothing was saved. Try again.
 e_offline = لا يوجد اتصال. تحقق من الإنترنت. | אין חיבור. בדקו את האינטרנט. | No connection. Check your internet.
+c_blower = מפוחים | מפוחים | מפוחים
+c_drier = מייבשים | מייבשים | מייבשים
+c_clutch = פולי וסלילים | פולי וסלילים | פולי וסלילים
+c_transport = הובלה בקירור | הובלה בקירור | הובלה בקירור
+c_misc = גז, מתאמים וכלים | גז, מתאמים וכלים | גז, מתאמים וכלים
+c_other = מחירון לפי מק״ט | מחירון לפי מק״ט | מחירון לפי מק״ט
+stock_ask = זמינות תאושר בהזמנה | זמינות תאושר בהזמנה | זמינות תאושר בהזמנה
+list_price = מחיר מחירון | מחיר מחירון | מחיר מחירון
+group_quote = לפי הצעת מחיר | לפי הצעת מחיר | לפי הצעת מחיר
+fit_note = ההתאמה נגזרת מתיאורי הקטלוג של בשן. לדגמים רבים יש תתי־דגמים, לכן השוו מק״ט, תמונה או חלק ישן לפני ההזמנה. | ההתאמה נגזרת מתיאורי הקטלוג של בשן. לדגמים רבים יש תתי־דגמים, לכן השוו מק״ט, תמונה או חלק ישן לפני ההזמנה. | ההתאמה נגזרת מתיאורי הקטלוג של בשן. לדגמים רבים יש תתי־דגמים, לכן השוו מק״ט, תמונה או חלק ישן לפני ההזמנה.
+other_note = פריטים שמופיעים במחירון בשן ללא תיאור. מתאים למי שמכיר את המק״ט. | פריטים שמופיעים במחירון בשן ללא תיאור. מתאים למי שמכיר את המק״ט. | פריטים שמופיעים במחירון בשן ללא תיאור. מתאים למי שמכיר את המק״ט.
+make_all = כל החלקים של | כל החלקים של | כל החלקים של
+price_note = מחירי ברוטו ממחירון בשן, לפני מע״מ. ייתכנו הבדלים מהמחיר בפועל. | מחירי ברוטו ממחירון בשן מ־11/2023, לפני מע״מ. ייתכנו הבדלים מהמחיר בפועל. | מחירי ברוטו ממחירון בשן, לפני מע״מ. ייתכנו הבדלים מהמחיר בפועל.
+history_h = מ־1951 ועד היום | מ־1951 ועד היום | מ־1951 ועד היום
+y1951 = נוסדה חברת הרדיאטורים בע״מ | נוסדה חברת הרדיאטורים בע״מ | נוסדה חברת הרדיאטורים בע״מ
+y1976 = נוסדה מתכת נחשונים | נוסדה מתכת נחשונים | נוסדה מתכת נחשונים
+y1999 = המיזוג שיצר את בשן רדיאטורים | המיזוג שיצר את בשן רדיאטורים | המיזוג שיצר את בשן רדיאטורים
+y2017 = כניסה לחלקי מיזוג אוויר | כניסה לחלקי מיזוג אוויר | כניסה לחלקי מיזוג אוויר
+y2023 = כניסה לתחום הטורבו | כניסה לתחום הטורבו | כניסה לתחום הטורבו
+y2024 = מרכז לוגיסטי בשקד | מרכז לוגיסטי בשקד | מרכז לוגיסטי בשקד
+terms_link = תנאי שימוש | תנאי שימוש | תנאי שימוש
+privacy_link = מדיניות פרטיות | מדיניות פרטיות | מדיניות פרטיות
+access_link = הצהרת נגישות | הצהרת נגישות | הצהרת נגישות
+warranty_link = תנאי מכירה ואחריות | תנאי מכירה ואחריות | תנאי מכירה ואחריות
+hub = שקד: מרכז לוגיסטי ארצי, ללא איסוף עצמי | שקד: מרכז לוגיסטי ארצי | שקד: מרכז לוגיסטי ארצי, ללא איסוף עצמי
+a_stock = מלאי (ריק = לא ידוע) | מלאי (ריק = לא ידוע) | מלאי (ריק = לא ידוע)
 `;
 const LANGS = ['ar', 'he', 'en'], dict = {};
 for (const l of TEXT.trim().split('\n')) { const i = l.indexOf(' = '); dict[l.slice(0, i)] = l.slice(i + 3).split(' | '); }
-const stored = localStorage.getItem('lang');
-export let lang = LANGS.includes(stored) ? stored : (navigator.languages || []).map(l => l.slice(0, 2).replace('iw', 'he')).find(l => LANGS.includes(l)) || 'he';
-export function setLang(l) { lang = l; localStorage.setItem('lang', l); apply(); }
-export function apply() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl'; }
+// The site is Hebrew only. The other translations stay in the table so a language can be switched on later.
+export const lang = 'he';
 export const has = k => k in dict;
 export function t(k, v = {}) { return (dict[k]?.[LANGS.indexOf(lang)] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); }
 const loc = () => ({ ar: 'ar-u-nu-latn', he: 'he-IL', en: 'en-GB' }[lang]);
 export const money = a => new Intl.NumberFormat(loc(), { style: 'currency', currency: 'ILS', minimumFractionDigits: a % 100 ? 2 : 0, maximumFractionDigits: 2 }).format((a || 0) / 100);
 export const date = (s, time) => s ? new Date(s.length === 10 ? s + 'T12:00' : s).toLocaleString(loc(), { day: 'numeric', month: 'short', year: 'numeric', ...(time && { hour: '2-digit', minute: '2-digit' }) }) : '';
 export const pname = p => p['name_' + lang] || p.name_he || p.name_en || p.name_ar || p.sku;
-apply();

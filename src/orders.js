@@ -27,8 +27,8 @@ function notify(userIds, kind, ref, status, link) {
   for (const id of new Set(userIds)) {
     insert('notifications', { user_id: id, kind, ref, status, link, at: now() });
     if (mail.enabled) {
-      const u = get('SELECT email,lang FROM users WHERE id=?', id);
-      const line = { ar: 'يوجد تحديث جديد في بوابة باشان', he: 'יש עדכון חדש בפורטל בשן', en: 'There is an update in the Bashan portal' }[u.lang];
+      const u = get('SELECT email FROM users WHERE id=?', id);
+      const line = 'יש עדכון חדש בפורטל בשן';
       mail.send(u.email, `${line} ${ref || ''}`, `${line}: ${ref || ''}\n${process.env.PUBLIC_URL || ''}/${link || ''}`);
     }
   }
@@ -73,7 +73,7 @@ function place({ company, user, items, method, destination, payment, po, notes, 
     if (custom) return { sku: custom.sku, name_ar: custom.name, name_he: custom.name, name_en: custom.name, qty, price };
     if (!p.active) throw new Err(409, 'unavailable', { sku: p.sku });
     if (p.price == null) throw new Err(409, 'needs_quote', { sku: p.sku });
-    if (qty > p.stock) throw new Err(409, 'stock', { sku: p.sku, stock: p.stock });
+    if (p.stock != null && qty > p.stock) throw new Err(409, 'stock', { sku: p.sku, stock: p.stock });
     return { product_id: p.id, sku: p.sku, name_ar: p.name_ar, name_he: p.name_he, name_en: p.name_en, qty, price: unitPrice(p, company, qty) };
   });
   const t = totals(lines.reduce((a, l) => a + l.price * l.qty, 0), method);

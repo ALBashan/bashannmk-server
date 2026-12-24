@@ -1,4 +1,4 @@
-import { t, lang, setLang, money, date, pname, has } from './i18n.js';
+import { t, money, date, pname, has } from './i18n.js';
 import { h, $, api, errText, toast, tag, opts, field, table, sumRows, plateFmt, csv, parseCsv, pic, catPic, logo, icons, heroArt } from './ui.js';
 
 export const S = { me: null, car: null };
@@ -12,9 +12,10 @@ const today = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add);
 
 // Contact details as published on bashanrad.com.
 const NAT = '1-700-707-787';
-const BR = { nachshonim: [['نحشونيم', 'קיבוץ נחשונים', 'Kibbutz Nachshonim'], '03-938-6555'], azor: [['برديس 5، آزور', 'פרדס 5, אזור', 'Pardes 5, Azor'], '03-557-3000'], haifa: [['همسغير 13، حيفا', 'המסגר 13, חיפה', 'HaMasger 13, Haifa'], '04-842-8661'], ashdod: [['هبناييم 23، أشدود', 'הבנאים 23, אשדוד', 'HaBanaim 23, Ashdod'], '08-865-0179'], jerusalem: [['شطنر 5، غفعات شاؤول', 'שטנר 5, גבעת שאול', 'Shatner 5, Givat Shaul'], '02-543-0838'] };
+const BR = { nachshonim: ['קיבוץ נחשונים (הנהלה, מפעל ומחסן ראשי)', '03-938-6555'], azor: ['הפרדס 5, אזור', '03-557-3000'], haifa: ['המסגר 13, חיפה', '04-842-8661'], ashdod: ['הבנאים 23, אשדוד', '08-865-0179'], jerusalem: ['שטנר 5, גבעת שאול', '02-543-0838'] };
+const SITE = 'https://www.bashanrad.com', WARRANTY = SITE + '/wp-content/uploads/2025/06/' + encodeURIComponent('כתב-אחריות.pdf');
 const tel = n => h`<a class="ltr" href="tel:${n.replace(/\D/g, '')}">${n}</a>`;
-const branches = () => table([[t('branch'), b => h`<b>${t('b_' + b)}</b>`], [t('address'), b => BR[b][0][['ar', 'he', 'en'].indexOf(lang)]], [t('phone'), b => tel(BR[b][1])]], cfg().branches);
+const branches = () => table([[t('branch'), b => h`<b>${t('b_' + b)}</b>`], [t('address'), b => BR[b][0]], [t('phone'), b => tel(BR[b][1])]], cfg().branches);
 
 // ---- frame
 function frame() {
@@ -25,25 +26,26 @@ function frame() {
     : u.role === 'admin' ? [['admin', 'admin'], ['catalog', 'catalog']]
     : [['dashboard', 'dashboard'], ['catalog', 'catalog'], ...(buys() ? [['quick', 'quick']] : []), ['orders', 'orders'], ['tickets', 'tickets'], ['garage', 'garage'], ['account', 'account'], ...(owner() ? [['team', 'team']] : []), ['company', 'company'], ['help', 'help']];
   $('#top').innerHTML = h`<div class="w"><div class="bar">
-    <a class="logo" href="${u ? '#/dashboard' : '#/'}">${logo}<span>${t('brand')}<small>${t('brand2')}</small></span></a>
+    <a class="logo" href="${u ? '#/dashboard' : '#/'}">${logo}</a>
     <form data-form="search" role="search"><input name="q" id="q" type="search" placeholder="${t('search_ph')}" aria-label="${t('search')}"><button class="btn">${t('search')}</button></form>
-    <div class="tools"><select data-ch="lang" id="lang" aria-label="${t('language')}">${opts([['ar', 'العربية'], ['he', 'עברית'], ['en', 'English']], lang)}</select>
+    <div class="tools">
     ${u ? h`${co() ? h`<a href="#/notifications" aria-label="${t('alerts')}" title="${t('alerts')}">${icons.bell}${S.me.unseen ? h`<span class="dot">${S.me.unseen}</span>` : ''}</a>` : ''}
       ${buys() ? h`<a href="#/cart" aria-label="${t('cart')}" title="${t('cart')}">${icons.cart}${S.me.cart ? h`<span class="dot">${S.me.cart}</span>` : ''}</a>` : ''}
-      <button class="ic" data-act="logout" aria-label="${t('logout')}" title="${t('logout')}">${icons.out}</button>` : h`<a class="btn" style="color:#fff;background:var(--blue)" href="#/login">${t('login')}</a>`}</div></div>
+      <button class="ic" data-act="logout" aria-label="${t('logout')}" title="${t('logout')}">${icons.out}</button>` : h`<a class="btn" href="#/login">${t('login')}</a>`}</div></div>
     <nav class="main" aria-label="${t('home')}">${links.map(([r, k]) => h`<a href="#/${r}" ${({ product: 'catalog', order: 'orders', ticket: 'tickets', new: 'tickets' }[at] ?? at) === r ? h`aria-current="page"` : ''}>${t(k)}</a>`)}</nav></div>`;
-  $('#foot').innerHTML = h`<div class="w"><div><b style="color:#fff">${t('brand')} · ${t('brand2')}</b><br>${t('hours')}</div><div>${t('national')}<br>${tel(NAT)}</div><div>WhatsApp<br><a class="ltr" href="https://wa.me/97235573000" rel="noopener" target="_blank">03-557-3000</a></div><div>${t('email')}<br><a href="mailto:service@bashanrad.com">service@bashanrad.com</a></div></div>`;
+  $('#foot').innerHTML = h`<div class="w"><div><b style="color:#fff">${t('brand')} · ${t('brand2')}</b><br>${t('hours')}</div><div>${t('national')}<br>${tel(NAT)}</div><div>WhatsApp<br><a class="ltr" href="https://wa.me/97235573000" rel="noopener" target="_blank">03-557-3000</a></div><div>${t('email')}<br><a href="mailto:service@bashanrad.com">service@bashanrad.com</a></div><div class="legal"><a href="${WARRANTY}" target="_blank" rel="noopener">${t('warranty_link')}</a><a href="${SITE}/terms/" target="_blank" rel="noopener">${t('terms_link')}</a><a href="${SITE}/privacy-policy/" target="_blank" rel="noopener">${t('privacy_link')}</a><a href="${SITE}/accessibility-statement/" target="_blank" rel="noopener">${t('access_link')}</a></div></div>`;
 }
 
 // ---- public pages
 const plateForm = cls => h`<form data-form="plate" class="${cls}"><label for="plate">${t('plate')}</label><div class="plate"><i>IL</i><input id="plate" name="plate" inputmode="numeric" placeholder="123-45-678" maxlength="12" autocomplete="off" required></div><p class="err" role="alert"></p><div class="row"><button class="btn go">${t('find_part')}</button><a class="btn alt" href="#/catalog">${t('browse')}</a></div></form>`;
-const cats = f => h`<div class="cats">${cfg().categories.map(c => h`<a href="#/catalog?category=${c}">${catPic(c)}<span>${t('c_' + c)}${f.counts[c] ? h`<br><small>${f.counts[c]} ${t('parts_n')}</small>` : ''}</span></a>`)}</div>`;
+const cats = f => h`<div class="cats">${cfg().categories.map(c => h`<a href="${f.counts[c] ? '#/catalog?category=' + c : '#/new/quote?subject=' + encodeURIComponent(t('c_' + c))}">${catPic(c)}<span>${t('c_' + c)}<br><small>${f.counts[c] ? `${f.counts[c].toLocaleString('he')} ${t('parts_n')}` : t('group_quote')}</small></span></a>`)}</div>`;
 async function home() {
   const f = await api('/facets'), to = r => user() ? r : '#/register';
   return h`<section class="hero"><div class="w"><div><h1>${t('hero_h')}</h1><p>${t('hero_p')}</p>${plateForm('')}</div>${heroArt()}</div></section>
   <section class="band"><div class="w"><h2>${t('groups')}</h2>${cats(f)}</div></section>
   <section class="band dark"><div class="w"><h2>${t('self_h')}</h2><ul class="self">${[['#/catalog'], ['#/quick'], ['#/new/quote'], ['#/new/repair'], ['#/orders'], ['#/account']].map(([r], i) => h`<li><a href="${to(r)}">${t('self' + (i + 1))}</a><p>${t(`self${i + 1}p`)}</p></li>`)}</ul>${user() ? '' : h`<p style="margin:32px 0 0"><a class="btn go" href="#/register">${t('register')}</a></p>`}</div></section>
-  <section class="band"><div class="w two"><div><h2>${t('about_h')}</h2><p>${t('about_p')}</p><p>${t('hours')}</p></div><div>${branches()}</div></div></section>`;
+  <section class="band"><div class="w two"><div><h2>${t('about_h')}</h2><p>${t('about_p')}</p><p>${t('hours')}</p></div><div>${branches()}<p class="hint">${t('hub')}</p></div></div></section>
+  <section class="band soft"><div class="w"><h2>${t('history_h')}</h2><ol class="years">${[1951, 1976, 1999, 2017, 2023, 2024].map(y => h`<li><b>${y}</b>${t('y' + y)}</li>`)}</ol></div></section>`;
 }
 const auth = (title, name, fields, btn, after) => h`<div class="w page"><h1>${title}</h1><form class="form ${name === 'register' ? 'mid' : 'narrow'}" data-form="${name}">${fields}<p class="err all" role="alert"></p><div class="all row"><button class="btn">${btn}</button>${after}</div></form></div>`;
 const login = () => auth(t('login'), 'login', [field('email', t('email'), { type: 'email', ltr: 1, auto: 'username' }), field('password', t('password'), { type: 'password', ltr: 1, auto: 'current-password' })], t('login'), h`<a href="#/forgot">${t('forgot')}</a><span>${t('no_account')} <a href="#/register">${t('register')}</a></span>`);
@@ -54,12 +56,12 @@ const help = () => page(t('help_h'), h`<div class="two"><section><h2>${t('diag_h
   <section><h2>${t('faq')}</h2>${[1, 2, 3, 4, 5].map(i => h`<details><summary>${t('f' + i)}</summary><p>${t(`f${i}a`)}</p></details>`)}</section></div>`);
 
 // ---- catalogue
-const stockLine = p => p.stock <= 0 ? h`<span class="stock no">${t('out_stock')}</span>` : h`<span class="stock">${p.stock <= 3 ? `${t('low_stock')} ${p.stock}` : t('in_stock')}</span>`;
-const priceOf = p => p.quote ? '' : p.price == null ? h`<span class="hint">${user() ? t('pending_price') : h`<a href="#/login">${t('login_price')}</a>`}</span>` : h`<span class="price">${money(p.price)}${p.list > p.price ? h`<s>${money(p.list)}</s>` : ''}</span>`;
-const buyBox = p => p.quote ? h`<a class="btn alt" href="#/new/quote?subject=${encodeURIComponent(p.sku + ' ' + pname(p))}">${t('ask_quote')}</a>` : buys() && p.stock > 0 ? h`<form class="row" data-form="add" data-id="${p.id}"><input class="qty" name="qty" id="qty-${p.id}" type="number" min="1" max="${p.stock}" value="1" aria-label="${t('qty')}"><button class="btn">${t('add')}</button></form>` : '';
+const stockLine = p => p.stock == null ? h`<span class="hint">${t('stock_ask')}</span>` : p.stock <= 0 ? h`<span class="stock no">${t('out_stock')}</span>` : h`<span class="stock">${p.stock <= 3 ? `${t('low_stock')} ${p.stock}` : t('in_stock')}</span>`;
+const priceOf = p => p.quote ? '' : p.price == null ? h`<span class="price">${money(p.list)}</span><span class="hint">${t('list_price')}. ${user() ? t('pending_price') : h`<a href="#/login">${t('login_price')}</a>`}</span>` : h`<span class="price">${money(p.price)}${p.list > p.price ? h`<s>${money(p.list)}</s>` : ''}</span>`;
+const buyBox = p => p.quote ? h`<a class="btn alt" href="#/new/quote?subject=${encodeURIComponent(p.sku + ' ' + pname(p))}">${t('ask_quote')}</a>` : buys() && p.stock !== 0 ? h`<form class="row" data-form="add" data-id="${p.id}"><input class="qty" name="qty" id="qty-${p.id}" type="number" min="1" max="${p.stock ?? 9999}" value="1" aria-label="${t('qty')}"><button class="btn">${t('add')}</button></form>` : '';
 async function catalog(_, q) {
   const [r, f] = await Promise.all([api('/products?' + q), api('/facets')]);
-  const makes = [...new Set(f.models.map(m => m.make))], models = [...new Set(f.models.filter(m => m.make === q.get('make')).map(m => m.model))];
+  const makes = [...new Set(f.models.map(m => m.make))], models = [...new Set(f.models.filter(m => m.make === q.get('make') && m.model).map(m => m.model))];
   if (q.get('model') && !models.includes(q.get('model'))) models.unshift(q.get('model'));
   if (q.get('make') && !makes.includes(q.get('make'))) makes.unshift(q.get('make'));
   const car = S.car && q.get('plate') === S.car.plate ? S.car : null, pg = Number(q.get('page')) || 1;
@@ -67,18 +69,18 @@ async function catalog(_, q) {
   const sel = (n, l, list) => h`<label>${l}<select name="${n}" id="f-${n}">${opts([['', t('all')], ...list], q.get(n))}</select></label>`;
   return page(q.get('category') && has('c_' + q.get('category')) ? t('c_' + q.get('category')) : t('catalog'), h`
   ${car ? h`<div class="car"><span class="sku">${plateFmt(car.plate)}</span><span>${car.make_raw || car.make} ${car.model} ${car.year}</span>${car.fuel ? h`<span>${car.fuel}</span>` : ''}${car.engine_cc ? h`<span class="ltr">${car.engine_cc} cc</span>` : ''}${buys() ? h`<button class="btn alt" data-act="savecar">${t('save_vehicle')}</button>` : ''}</div>` : ''}
-  <div class="cat"><form class="filters" data-form="filter" data-auto><input type="hidden" name="plate" value="${car ? car.plate : ''}"><label>${t('search')}<input name="q" id="f-q" value="${q.get('q') || ''}"></label>${sel('category', t('category'), cfg().categories.map(c => [c, t('c_' + c)]))}${sel('make', t('make'), makes.map(m => [m, m]))}${sel('model', t('model'), models.map(m => [m, m]))}<label>${t('year')}<input name="year" id="f-year" type="number" min="1950" max="2100" value="${q.get('year') || ''}"></label>${sel('brand', t('brandf'), f.brands.map(b => [b, b]))}${sel('condition', t('cond'), [['new', t('new')], ['refurb', t('refurb')]])}<label class="ck"><input type="checkbox" name="stock" value="1" ${q.get('stock') ? 'checked' : ''}>${t('in_stock_only')}</label><a href="#/catalog">${t('clear')}</a></form>
-  <div><p class="hint">${r.total} ${t('results')}</p>${r.items.length ? h`<div class="grid">${r.items.map(p => h`<article class="item"><a class="pic" href="#/product/${p.id}" tabindex="-1" aria-hidden="true">${pic(p)}</a><div class="in"><h3><a href="#/product/${p.id}">${pname(p)}</a></h3><span class="hint"><span class="sku">${p.sku}</span>${p.brand ? ' · ' + p.brand : ''}${p.condition === 'refurb' ? ' · ' + t('refurb') : ''}</span>${stockLine(p)}${priceOf(p)}<div class="buy">${buyBox(p)}</div></div></article>`)}</div>` : h`<div class="empty"><p>${t('no_results')}</p><a class="btn" href="#/new/quote${car ? '?plate=' + car.plate : ''}">${t('ask_quote')}</a></div>`}
+  <div class="cat"><form class="filters" data-form="filter" data-auto><input type="hidden" name="plate" value="${car ? car.plate : ''}"><label>${t('search')}<input name="q" id="f-q" value="${q.get('q') || ''}"></label>${sel('category', t('category'), cfg().categories.map(c => [c, t('c_' + c)]))}${sel('make', t('make'), makes.map(m => [m, m]))}${sel('model', t('model'), models.map(m => [m, m]))}<label>${t('year')}<input name="year" id="f-year" type="number" min="1950" max="2100" value="${q.get('year') || ''}"></label>${f.brands.length ? sel('brand', t('brandf'), f.brands.map(b => [b, b])) : ''}${sel('condition', t('cond'), [['new', t('new')], ['refurb', t('refurb')]])}${f.stock ? h`<label class="ck"><input type="checkbox" name="stock" value="1" ${q.get('stock') ? 'checked' : ''}>${t('in_stock_only')}</label>` : ''}<a href="#/catalog">${t('clear')}</a></form>
+  <div>${q.get('make') && q.get('model') ? h`<p class="note">${t('fit_note')} <a href="#/catalog?make=${encodeURIComponent(q.get('make'))}">${t('make_all')} ${q.get('make')}</a></p>` : ''}${q.get('category') === 'other' ? h`<p class="note">${t('other_note')}</p>` : ''}<p class="hint">${r.total.toLocaleString('he')} ${t('results')}. ${t('price_note')}</p>${r.items.length ? h`<div class="grid">${r.items.map(p => h`<article class="item"><a class="pic" href="#/product/${p.id}" tabindex="-1" aria-hidden="true">${pic(p)}</a><div class="in"><h3><a href="#/product/${p.id}">${pname(p)}</a></h3><span class="hint"><span class="sku">${p.sku}</span>${p.brand ? ' · ' + p.brand : ''}${p.condition === 'refurb' ? ' · ' + t('refurb') : ''}</span>${stockLine(p)}${priceOf(p)}<div class="buy">${buyBox(p)}</div></div></article>`)}</div>` : h`<div class="empty"><p>${t('no_results')}</p><a class="btn" href="#/new/quote${car ? '?plate=' + car.plate : ''}">${t('ask_quote')}</a></div>`}
   ${r.pages > 1 ? h`<div class="row" style="margin-top:24px">${pg > 1 ? h`<a class="btn alt" href="${link(pg - 1)}">${pg - 1}</a>` : ''}<b>${pg} / ${r.pages}</b>${pg < r.pages ? h`<a class="btn alt" href="${link(pg + 1)}">${pg + 1}</a>` : ''}</div>` : ''}</div></div>`,
   okCo() ? h`<button class="btn alt" data-act="pricelist">${t('price_list')}</button>` : '');
 }
 async function product(id) {
   const p = await api('/products/' + id);
   return h`<div class="w page prod"><div class="pic">${pic(p)}</div><div><p class="hint"><a href="#/catalog?category=${p.category}">${t('c_' + p.category)}</a></p><h1>${pname(p)}</h1><div class="row" style="margin-bottom:14px">${priceOf(p)}${p.price != null && !p.quote ? h`<span class="hint">${t('ex_vat')}</span>` : ''}${stockLine(p)}</div>
-  <div class="row" style="margin-bottom:24px">${buyBox(p)}${p.stock <= 0 && co() ? h`<button class="btn alt" data-act="alert" data-id="${p.id}">${p.alert ? t('alert_off') : t('alert_on')}</button>` : ''}</div>
+  <div class="row" style="margin-bottom:24px">${buyBox(p)}${p.stock != null && p.stock <= 0 && co() ? h`<button class="btn alt" data-act="alert" data-id="${p.id}">${p.alert ? t('alert_off') : t('alert_on')}</button>` : ''}</div>
   <dl><dt>${t('sku')}</dt><dd><span class="sku">${p.sku}</span></dd>${p.oem ? h`<dt>${t('oem')}</dt><dd><span class="sku">${p.oem}</span></dd>` : ''}${p.brand ? h`<dt>${t('brandf')}</dt><dd>${p.brand}</dd>` : ''}<dt>${t('cond')}</dt><dd>${t(p.condition)}</dd>${p.specs ? h`<dt>${t('specs')}</dt><dd>${p.specs}</dd>` : ''}</dl>
   ${p.breaks?.length && !p.quote ? h`<h2>${t('breaks')}</h2>${table([[t('from_qty'), b => b.qty], [t('unit'), b => money(b.price), 1]], p.breaks)}` : ''}
-  ${p.fitments.length ? h`<h2>${t('fits')}</h2>${table([[t('make'), f => f.make], [t('model'), f => f.model], [t('year'), f => h`<span class="ltr">${f.year_from || '…'}–${f.year_to || '…'}</span>`]], p.fitments)}` : ''}</div></div>`;
+  ${p.fitments.length ? h`<h2>${t('fits')}</h2>${table([[t('make'), f => f.make], [t('model'), f => h`<span class="ltr">${f.model}</span>`], [t('year'), f => f.year_from && f.year_to ? h`<span class="ltr">${f.year_from}–${f.year_to}</span>` : f.year_from ? `מ־${f.year_from}` : f.year_to ? `עד ${f.year_to}` : '']], p.fitments)}<p class="hint">${t('fit_note')}</p>` : ''}</div></div>`;
 }
 
 // ---- buying
@@ -89,7 +91,7 @@ async function dashboard() {
   if (need()) return;
   const [a, o, k] = await Promise.all([api('/account'), api('/orders'), api('/tickets')]);
   const wait = [...o.filter(x => x.status === 'awaiting_approval' && owner()).map(x => ['#/order/' + x.id, x]), ...k.filter(x => x.status === 'priced').map(x => ['#/ticket/' + x.id, x])];
-  return page(`${t('hello')}${lang === 'ar' ? '،' : ','} ${user().name}`, h`${statusNote()}${wait.length ? h`<div class="note wait">${wait.map(([l, x]) => h`<div class="row"><a class="sku" href="${l}">${x.number}</a> ${tag(x.status)}</div>`)}</div>` : ''}
+  return page(`${t('hello')}, ${user().name}`, h`${statusNote()}${wait.length ? h`<div class="note wait">${wait.map(([l, x]) => h`<div class="row"><a class="sku" href="${l}">${x.number}</a> ${tag(x.status)}</div>`)}</div>` : ''}
   ${kpis(a)}<div class="two"><div class="home">${plateForm('')}</div><div class="act" style="align-content:start">${[...(buys() ? [['#/quick', 'quick'], ['#/new/quote', 'new_quote'], ['#/new/repair', 'new_repair'], ['#/new/return', 'new_return']] : []), ['#/account', 'statement'], ['#/help', 'diag_h']].map(([l, x]) => h`<a href="${l}">${t(x)}</a>`)}</div></div>
   <div class="row between" style="margin-top:36px"><h2>${t('recent')}</h2><a href="#/orders">${t('view_all')}</a></div>${orderTable(o.slice(0, 6))}`);
 }
@@ -97,7 +99,7 @@ async function quick() {
   if (need()) return;
   if (!buys()) return page(t('quick'), statusNote());
   const l = await api('/lists');
-  return page(t('quick'), h`<div class="side"><form data-form="quick"><p>${t('quick_p')}</p><label>${t('sku')} + ${t('qty')}<textarea name="text" id="f-text" dir="ltr" rows="10" placeholder="DEMO-1001&#9;4&#10;OEM-70037&#9;2">${S.quick || ''}</textarea></label><div class="row end" style="margin-top:14px"><label>${t('csv_file')}<input type="file" id="f-csv" accept=".csv,.txt,.tsv" data-ch="quickfile"></label><button class="btn">${t('add_lines')}</button></div><p class="err" role="alert" style="margin-top:12px"></p></form>
+  return page(t('quick'), h`<div class="side"><form data-form="quick"><p>${t('quick_p')}</p><label>${t('sku')} + ${t('qty')}<textarea name="text" id="f-text" dir="ltr" rows="10" placeholder="75661011497&#9;4&#10;726566035&#9;2">${S.quick || ''}</textarea></label><div class="row end" style="margin-top:14px"><label>${t('csv_file')}<input type="file" id="f-csv" accept=".csv,.txt,.tsv" data-ch="quickfile"></label><button class="btn">${t('add_lines')}</button></div><p class="err" role="alert" style="margin-top:12px"></p></form>
   <section class="sum"><h2>${t('lists')}</h2>${l.length ? l.map(x => h`<div class="row between"><span><b>${x.name}</b> · ${x.count}</span><span><button class="link" data-act="loadlist" data-id="${x.id}">${t('load')}</button> <button class="link bad" data-act="dellist" data-id="${x.id}">${t('delete')}</button></span></div>`) : h`<p>${t('lists_empty')}</p>`}</section></div>`);
 }
 const shipFields = async () => { const ad = await api('/addresses'); return h`<label>${t('method')}<select name="method" id="f-method" data-ch="method">${opts([...(ad.length ? [['delivery', t('delivery')]] : []), ['pickup', t('pickup')]])}</select></label><label data-m="delivery" ${ad.length ? '' : 'hidden'}>${t('address')}<select name="address" id="f-address">${opts(ad.map(a => [a.id, `${a.label}, ${a.street}, ${a.city}`]))}</select></label><label data-m="pickup" ${ad.length ? 'hidden' : ''}>${t('branch')}<select name="branch" id="f-branch">${opts(cfg().branches.map(b => [b, t('b_' + b)]))}</select></label><label>${t('payment')}<select name="payment" id="f-payment">${opts([['credit', t('credit')], ...(cfg().transfer ? [['transfer', t('transfer')]] : [])])}</select></label>`; };
@@ -107,11 +109,11 @@ async function cart() {
   const c = S.cart = await api('/cart');
   if (!c.items.length) return page(t('cart'), h`<div class="empty"><p>${t('cart_empty_h')}</p><div class="row" style="justify-content:center"><a class="btn" href="#/catalog">${t('browse')}</a><a class="btn alt" href="#/quick">${t('quick')}</a></div></div>`);
   const ship = await shipFields(), first = String(ship).includes('value="delivery"') ? 'delivery' : 'pickup';
-  return page(t('cart'), h`<div class="side"><div>${table([[t('item'), i => h`<span><a href="#/product/${i.id}">${pname(i)}</a><br><span class="sku hint">${i.sku}</span>${i.qty > i.stock ? h`<br><span class="stock no">${t('over_stock')} (${i.stock})</span>` : ''}</span>`], [t('qty'), i => h`<input class="qty" type="number" min="0" max="9999" value="${i.qty}" data-ch="qty" data-id="${i.id}" id="cq-${i.id}" aria-label="${t('qty')}">`], [t('unit'), i => i.unit == null ? '' : money(i.unit), 1], [t('line'), i => money(i.unit * i.qty), 1], ['', i => h`<button class="link bad" data-act="rmcart" data-id="${i.id}">${t('delete')}</button>`]], c.items)}
+  return page(t('cart'), h`<div class="side"><div>${table([[t('item'), i => h`<span><a href="#/product/${i.id}">${pname(i)}</a><br><span class="sku hint">${i.sku}</span>${i.stock != null && i.qty > i.stock ? h`<br><span class="stock no">${t('over_stock')} (${i.stock})</span>` : ''}</span>`], [t('qty'), i => h`<input class="qty" type="number" min="0" max="9999" value="${i.qty}" data-ch="qty" data-id="${i.id}" id="cq-${i.id}" aria-label="${t('qty')}">`], [t('unit'), i => i.unit == null ? '' : money(i.unit), 1], [t('line'), i => money(i.unit * i.qty), 1], ['', i => h`<button class="link bad" data-act="rmcart" data-id="${i.id}">${t('delete')}</button>`]], c.items)}
   <form class="row end" data-form="savelist"><label>${t('list_name')}<input name="name" id="f-list" required maxlength="80"></label><button class="btn alt">${t('save_list')}</button></form></div>
   <form class="sum" data-form="checkout" style="display:grid;gap:14px">${ship}<label>${t('po')} <small>(${t('optional')})</small><input name="po" id="f-po" maxlength="60"></label><label>${t('notes')} <small>(${t('optional')})</small><textarea name="notes" id="f-notes" style="min-height:70px"></textarea></label><div id="sum">${sumBox(first)}</div><p class="err" role="alert"></p><button class="btn go">${t('place')}</button></form></div>`);
 }
-const sumBox = m => { const o = S.cart[m]; return h`${sumRows(o)}<p class="hint">${t('available')}: ${money(S.cart.account.available)}</p>${user().role === 'buyer' && user().order_limit != null && o.total > user().order_limit ? h`<p class="note wait">${t('over_limit_note')}</p>` : ''}`; };
+const sumBox = m => { const o = S.cart[m]; return h`${sumRows(o)}<p class="hint">${t('price_note')} ${t('stock_ask')}.</p><p class="hint">${t('available')}: ${money(S.cart.account.available)}</p>${user().role === 'buyer' && user().order_limit != null && o.total > user().order_limit ? h`<p class="note wait">${t('over_limit_note')}</p>` : ''}`; };
 async function orders(_, q) {
   if (need()) return;
   const all = S.orders = await api('/orders'), st = q.get('status') || '';
@@ -237,7 +239,7 @@ export const forms = {
   search: b => go('#/catalog?' + query(b)), filter: b => go('#/catalog?' + query(b)), ostatus: b => go('#/orders?' + query(b)),
   plate: async b => { const c = await lookup(b.plate); go('#/catalog?' + query({ plate: c.plate, make: c.make, model: c.model, year: c.year })); },
   login: async b => { await api('/login', b); await signedIn(); },
-  register: async b => { await api('/register', { ...b, lang }); await signedIn(); },
+  register: async b => { await api('/register', b); await signedIn(); },
   forgot: async (b, f) => { const r = await api('/forgot', b); f.innerHTML = h`<div class="note">${r.mail ? t('link_sent') : h`${t('no_mail')} ${tel(NAT)}`}</div>`; },
   reset: async b => { await api('/reset', { ...b, token: location.hash.split('/')[2] }); await signedIn(); },
   add: async (b, f) => { const r = await api('/cart', { id: Number(f.dataset.id), qty: Number(b.qty) }); toast(t('added')); cartN(r.cart); },
@@ -263,7 +265,6 @@ export const forms = {
   key: async (b, f) => { const r = await api('/keys', b); f.reset(); $('#newkey').innerHTML = h`${t('key_once')} <b class="ltr">${r.key}</b>`; },
 };
 export const changes = {
-  lang: async el => { setLang(el.value); if (co()) api('/me', { lang: el.value }, 'PATCH').catch(() => {}); await render(); },
   qty: async el => { await api('/cart/' + el.dataset.id, { qty: Number(el.value) }, 'PUT'); await refresh(true); },
   method: el => { for (const l of el.form.querySelectorAll('[data-m]')) l.hidden = l.dataset.m !== el.value; if ($('#sum')) $('#sum').innerHTML = sumBox(el.value); },
   quickfile: async el => { const text = await el.files[0].text(); el.form.text.value = parseCsv(text).map(r => r.slice(0, 2).join('\t')).join('\n'); },
